@@ -36,7 +36,7 @@ class registerPage extends StatefulWidget{
               TextField(
                 controller: _passwordController,
                 decoration: const InputDecoration(
-                  labelText: 'Password',
+                  labelText: 'Buat Password',
                   hintText: 'Masukan Password',
                   border: OutlineInputBorder(
 

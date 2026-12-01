@@ -2,6 +2,34 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+class PasswordApiPage extends StatefulWidget {
+  const PasswordApiPage({super.key});
+  @override
+  State<PasswordApiPage> createState() => _PasswordApiPageState();
+}
+class _PasswordApiPageState extends State<PasswordApiPage> {
+  final _passwordController = TextEditingController();
+  String? _serverErrorText;
+  bool _isLoading = false;
+
+  Future<void> _submitPassword() async {
+    setState(() {
+      _isLoading = true;
+      _serverErrorText = null;
+    });
+    final response = await http.post(
+      Uri.parse('http://10.0.2.2:8080/api/login'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type' : 'application/json',
+      },
+      body: jsonEncode({
+        'password': _passwordController.text,
+      })
+    );
+  }
+}
+
 Future<void> loginUser(BuildContext context, String email, String password) async {
   final url = Uri.parse('http://10.0.2.2:8080/api/login');
 
