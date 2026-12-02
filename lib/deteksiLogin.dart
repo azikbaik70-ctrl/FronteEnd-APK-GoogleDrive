@@ -25,10 +25,61 @@ class _PasswordApiPageState extends State<PasswordApiPage> {
       },
       body: jsonEncode({
         'password': _passwordController.text,
-      })
+      }),
     );
+    final data = jsonDecode(response.body);
+
+    setState(() {
+      _isLoading = false;
+      if (response.statusCode == 422) {
+        _serverErrorText = data['message'];
+      } else if (response.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(data['message'])),
+        );
+      }
+    });
   }
-}
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Buat Password')),
+        body: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                TextField(
+                controller: _passwordController,
+                obscureText: true,
+                decoration: InputDecoration(
+                  labelText: 'Password',
+                  border: const OutlineInputBorder(),
+                  errorText: _serverErrorText, // Tampilkan error dari Laravel di sini
+                  errorMaxLines: 2,
+
+                ),
+              onChanged: (_) {
+                  if (_serverErrorText !=null) {
+                    setState(() => _serverErrorText = null);
+                  }
+              },
+                ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _submitPassword,
+                    child: _isLoading
+                    ? const CircularProgressIndicator()
+                    : const Text("Simpan Password"),
+                  )
+                ],
+               ),
+              ),
+            );
+           }
+          }
+
+
 
 Future<void> loginUser(BuildContext context, String email, String password) async {
   final url = Uri.parse('http://10.0.2.2:8080/api/login');
