@@ -1,5 +1,53 @@
 import 'package:flutter/material.dart';
 
+class PasswordField extends StatefulWidget {
+  final TextEditingController controller;
+  final String labelText;
+  final String? Function(String?)? validator;
+
+  const PasswordField({
+    Key? key,
+    required this.controller,
+    this.labelText = 'Password',
+    this.validator,
+})  : super(key: key);
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool _isObscure = true;
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: widget.controller,
+      // Mengatur apakah teks disembunyikan atau ditampilkan
+      obscureText: _isObscure,
+      validator: widget.validator,
+      decoration: InputDecoration(
+        labelText: widget.labelText,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        // Ikon mata di dalam kotak input sebelah kanan
+        suffixIcon: IconButton(
+          icon: Icon(
+            // Jika tersembunyi tampilkan mata terbuka, jika terlihat tampilkan mata dicoret
+            _isObscure ? Icons.visibility : Icons.visibility_off,
+          ),
+          onPressed: () {
+            // Ubah status saat ikon diklik
+            setState(() {
+              _isObscure = !_isObscure;
+            });
+          },
+        ),
+      ),
+    );
+  }
+}
+
 class registerPage extends StatefulWidget{
   const registerPage({super.key});
 

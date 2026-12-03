@@ -31,6 +31,7 @@
 
 - Tiket 16: membuat fitur  seperti saat user ingin membuat password di register ataupun ingin  memasukan password nya di halaman login itu nanti di samping nya itu di di dalam blog yaitu tempat user menulis password itu kayak ada mata berfungsi untuk  user mengetahui password yang dia ketik terus saat di klik nant si gambar matanya itu di silang terus nanti pas di klik tidak menampilkan password nya kayak semacam di sembunyikan
 
+- Tiket 17: membuat semacam button yang di mana button tersebut isinya itu mencocokan hasil dari pembuatan password baru tersebut di halaman register jadi ,button ini di rancang untuk mencocokan apakah password nya sesuai atau tidak , jadi ada button pembuatan password ,sama yang ini yaitu password
 ###
 - NOTE::
 - file yang di tugas_siswa.dart itu make data dami jadi saat masih di localhost kita ngbuat data dami yaitu menambahkan tugas padahal seharusnya  itu tugas  guru nah kalo udah di publish / jalan di di production itu bakalan di rubah menjadi data asli dan tidak memasukan data dami lagi yang tadi jadi hanya untuk sementara 
