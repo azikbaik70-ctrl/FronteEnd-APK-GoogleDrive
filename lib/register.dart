@@ -1,15 +1,46 @@
 import 'package:flutter/material.dart';
 
+
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String labelText;
   final String? Function(String?)? validator;
 
+  bool _isLoading = false;
+
+  void _handleGoogleSignIn() async {
+    setState(() => _isLoading = true);
+    final result = await GoogleAuthService.signInWithGoogle();
+    setState(() => _isLoading = false);
+
+    if (!mounted) return;
+
+    if (result.isSuccess) {
+      final namaUser = result.userData?['user']?['nama'] ?? 'User';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Selamat datang, $namaUser!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      Navigator.pushReplacementNamed(context, '/home');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
+  }
+
+
+
   const PasswordField({
     Key? key,
     required this.controller,
     this.labelText = 'Password',
-    this.validator,
+    this.validator, required InputDecoration decoration,
 })  : super(key: key);
 
   @override
@@ -58,7 +89,7 @@ class registerPage extends StatefulWidget{
  class _registerPageState extends State<registerPage> {
     final TextEditingController  _usernameController = TextEditingController();
     final TextEditingController  _passwordController = TextEditingController();
-    final TextEditingController  _ageController = TextEditingController();
+    final TextEditingController  _emailController= TextEditingController();
 
     @override
 
@@ -81,25 +112,37 @@ class registerPage extends StatefulWidget{
                 ),
               ),
               const SizedBox(height: 16),
-              TextField(
+              PasswordField(
                 controller: _passwordController,
-                decoration: const InputDecoration(
-                  labelText: ' Password',
+                  decoration:  const InputDecoration(
+                  labelText: 'Password',
                   hintText: 'Masukan Password',
                   border: OutlineInputBorder(
 
                   )
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _ageController,
-                decoration: const InputDecoration(
-                  labelText: 'Age',
-                  hintText: 'Masukan Umur Anda',
-                  border: OutlineInputBorder(
-
                   )
+
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleGoogleSignIn,
+                  icon: _isLoading
+                      ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                      : const Icon(Icons.g_mobiledata, size: 30, color: Colors.red),
+                  label: Text(
+                    _isLoading ? "Memproses..." : "Masuk dengan Google",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.grey),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -110,8 +153,8 @@ class registerPage extends StatefulWidget{
                   onPressed: () {
                     String username = _usernameController.text;
                     String password = _passwordController.text;
-                    String age = _ageController.text;
-                    print('Username: $username, Passwrod: $password, age:$age');
+                    String email = _emailController.text;
+                    print('Username: $username, Passwrod: $password, email:$email');
                     Navigator.pop(context);
                   },
                   child: const Text('register')

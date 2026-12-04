@@ -9,6 +9,8 @@ class PasswordApiPage extends StatefulWidget {
 }
 class _PasswordApiPageState extends State<PasswordApiPage> {
   final _passwordController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   String? _serverErrorText;
   bool _isLoading = false;
 
@@ -25,6 +27,8 @@ class _PasswordApiPageState extends State<PasswordApiPage> {
       },
       body: jsonEncode({
         'password': _passwordController.text,
+        'username' : _usernameController.text,
+        'email' : _emailController.text,
       }),
     );
     final data = jsonDecode(response.body);
@@ -68,6 +72,17 @@ class _PasswordApiPageState extends State<PasswordApiPage> {
               },
             ),
             const SizedBox(height: 20),
+            TextField(
+              controller: _usernameController,
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: 'Password',
+                border: const OutlineInputBorder(),
+                errorText: _serverErrorText,
+                errorMaxLines: 2,
+              ),
+            ),
+             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: _isLoading ? null : _submitPassword,
               child: _isLoading
