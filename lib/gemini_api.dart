@@ -14,7 +14,7 @@ class HalamanTugasSiswa extends StatefulWidget{
 }
 // Syntax final FotoTugas = ... itu mengambil dari file Upload_tugas-siswa-siswi.dart
 class HalamanTugasSiswaState extends State<HalamanTugasSiswa> {
-  final  halamanTugas = TugasSiswaState().masterDaftarTugas;
+  final  halamanTugas = TugasSiswaState().namaTugas;
   final _FotoTugas =  UploadTugasState().ambilFotoTugas;
 
   File? _fotoTugasSiswa;

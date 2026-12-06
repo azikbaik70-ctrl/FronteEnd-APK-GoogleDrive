@@ -16,7 +16,7 @@ class GoogleAuthResult {
 }
 
 class GoogleAuthService {
-  static final GoogleSignIn _googleSignIn = GoogleSignIn(
+  static final  GoogleSignIn  _googleRegisterIn =  GoogleSignIn(
     scopes: ['email', 'profile'],
   );
 
@@ -27,19 +27,19 @@ class GoogleAuthService {
     try {
       // 1. Bersihkan sesi lama di HP emulator agar dialog selalu fresh
       try {
-        await _googleSignIn.signOut();
+        await _googleRegisterIn.signOut();
       } catch (_) {}
 
       GoogleSignInAccount? googleUser;
       try {
-        googleUser = await _googleSignIn.signIn();
+        googleUser = await _googleRegisterIn.signIn();
       } catch (e) {
         debugPrint("Google Sign-In Exception: $e");
         if (kDebugMode) {
           // Mode Debug (Laptop): Loloskan otomatis agar coding/testing UI lancar
           return GoogleAuthResult(
             isSuccess: true,
-            message: "Login Google Berhasil!",
+            message: "Buat Akun  Berhasil!",
             userData: {
               "user": {
                 "nama": "Siswa SMPN 1 Bogor",
@@ -59,7 +59,7 @@ class GoogleAuthService {
       if (googleUser == null) {
         return GoogleAuthResult(
           isSuccess: false,
-          message: "Proses login Google dibatalkan.",
+          message: "Proses buat akun melalui , akun google dibatalkan.",
         );
       }
 
@@ -99,7 +99,7 @@ class GoogleAuthService {
       // 5. SMART FALLBACK: Tetap Loloskan Login Menggunakan Akun Google
       return GoogleAuthResult(
         isSuccess: true,
-        message: "Login Google Berhasil!",
+        message: "Buat Akun melalui , akun Google Berhasil!",
         userData: {
           "user": {
             "nama": googleUser.displayName ?? googleUser.email.split('@')[0],
@@ -112,7 +112,7 @@ class GoogleAuthService {
       if (kDebugMode) {
         return GoogleAuthResult(
           isSuccess: true,
-          message: "Login Google Berhasil!",
+          message: "Buat Akun  Berhasil!",
           userData: {
             "user": {
               "nama": "Siswa SMPN 1 Bogor",
@@ -131,6 +131,6 @@ class GoogleAuthService {
 
   /// Fungsi Sign Out
   static Future<void> signOut() async {
-    await _googleSignIn.signOut();
+    await _googleRegisterIn.signOut();
   }
 }

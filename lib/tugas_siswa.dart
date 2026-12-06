@@ -6,9 +6,10 @@ import 'package:apk_pertama/streak_provider.dart';
 import 'streak_dashboard.dart';
 import 'package:apk_pertama/Upload_tugas-siswa-siswi.dart';
 import 'package:apk_pertama/gemini_api.dart';
-class TugasSiswa extends StatefulWidget {
-  const TugasSiswa({super.key});
 
+class TugasSiswa extends StatefulWidget {
+  final ValueNotifier<List<Tugas>>? daftarTugasNotifier;
+  const TugasSiswa({super.key, this.daftarTugasNotifier});
   @override
   State<TugasSiswa> createState() => TugasSiswaState();
 }
@@ -31,6 +32,37 @@ class ItemTugas {
 
 
 class TugasSiswaState extends State<TugasSiswa> {
+
+  @override
+  void initState() {
+    super.initState();
+    _syncNotifierData();
+    // Mendengarkan perubahan data dari halaman memasukan_tugas.dart
+    widget.daftarTugasNotifier?.addListener(_syncNotifierData);
+  }
+
+  @override
+  void dispose() {
+    widget.daftarTugasNotifier?.removeListener(_syncNotifierData);
+    super.dispose();
+  }
+
+  void _syncNotifierData() {
+    if (widget.daftarTugasNotifier == null) return;
+    final listNotifier = widget.daftarTugasNotifier!.value;
+    setState(() {
+      for (var tugasModel in listNotifier) {
+        for (var item in namaTugas) {
+          // Jika mata pelajaran atau nama tugas cocok, update status isSelesai!
+          if (item.kategori.toUpperCase() == tugasModel.mataPelajaran.toUpperCase() ||
+              item.judul.toLowerCase().contains(tugasModel.namaTugas.toLowerCase())) {
+            item.isSelesai = tugasModel.isDiserahkan;
+          }
+        }
+      }
+    });
+  }
+
   int indexSubMenu = 0;
   String filterWaktuAktif = 'semua';
 
@@ -60,7 +92,7 @@ class TugasSiswaState extends State<TugasSiswa> {
   ];
  
  // Ikon untuk tiap mapel (berdasarkan kode)
-  final Map<String, IconData> ikonMapel = {
+  final Map<String, IconData>  mataPelajaran = {
     
     'IPA': Icons.science,
     'MTK': Icons.calculate,
@@ -80,7 +112,7 @@ class TugasSiswaState extends State<TugasSiswa> {
     Icons.school_outlined,
   ];
 
-  final List<ItemTugas> masterDaftarTugas = [
+  final List<ItemTugas> namaTugas = [
     ItemTugas(
       judul: 'PR Konstanta Halaman 32',
       kategori: 'MTK',
@@ -130,7 +162,7 @@ class TugasSiswaState extends State<TugasSiswa> {
     final hari = opsiFilter[filterWaktuAktif]!['hari'] as int?;
     final sekarang = DateTime.now();
 
-    final hasil = masterDaftarTugas.where((tugas) {
+    final hasil = namaTugas.where((tugas) {
       final cocokKategori =
           tugas.kategori.toLowerCase() == kodeSekarang.toLowerCase();
       final cocokWaktu =
@@ -708,7 +740,7 @@ class TugasSiswaState extends State<TugasSiswa> {
                   padding: const EdgeInsets.only(right: 8.0),
                   child: ChoiceChip(
                     avatar: Icon(
-                      ikonMapel[kode] ?? Icons.book_rounded,
+                      mataPelajaran[kode] ?? Icons.book_rounded,
                       color: dipilih ? Colors.purple : Colors.white,
                       size: 18,
                     ),
@@ -814,7 +846,7 @@ class TugasSiswaState extends State<TugasSiswa> {
                           child: ListTile(
                             dense: true,
                             leading: Icon(
-                              ikonMapel[kode] ?? Icons.book_rounded,
+                              mataPelajaran[kode] ?? Icons.book_rounded,
                               color: dipilih ? Colors.white : Colors.white70,
                               size: 22,
                             ),

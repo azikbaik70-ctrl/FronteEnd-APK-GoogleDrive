@@ -1,38 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:apk_pertama/RegisterGoogle.dart';
+
+bool _isLoading = false;
+
+
 
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String labelText;
   final String? Function(String?)? validator;
 
-  bool _isLoading = false;
 
-  void _handleGoogleSignIn() async {
-    setState(() => _isLoading = true);
-    final result = await GoogleAuthService.signInWithGoogle();
-    setState(() => _isLoading = false);
-
-    if (!mounted) return;
-
-    if (result.isSuccess) {
-      final namaUser = result.userData?['user']?['nama'] ?? 'User';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Selamat datang, $namaUser!"),
-          backgroundColor: Colors.green,
-        ),
-      );
-      Navigator.pushReplacementNamed(context, '/home');
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result.message),
-          backgroundColor: Colors.orange,
-        ),
-      );
-    }
-  }
 
 
 
@@ -49,6 +28,9 @@ class PasswordField extends StatefulWidget {
 
 class _PasswordFieldState extends State<PasswordField> {
   bool _isObscure = true;
+
+
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -86,10 +68,39 @@ class registerPage extends StatefulWidget{
  State<registerPage> createState() => _registerPageState();
 }
 
+bool _ifsLoading = false;
  class _registerPageState extends State<registerPage> {
     final TextEditingController  _usernameController = TextEditingController();
     final TextEditingController  _passwordController = TextEditingController();
     final TextEditingController  _emailController= TextEditingController();
+
+    void handleGoogleRegister() async {
+      setState(() => _ifsLoading = true);
+      final result = await GoogleAuthService.signInWithGoogle();
+      setState(() => _ifsLoading = false);
+
+      if (!mounted) return;
+
+      if (result.isSuccess) {
+        final namaUser = result.userData?['user']?['nama'] ?? 'User';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Akun Anda telah di buat, $namaUser!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pushReplacementNamed(context, '/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    }
+
+
 
     @override
 
@@ -111,6 +122,13 @@ class registerPage extends StatefulWidget{
                   border: OutlineInputBorder()
                 ),
               ),
+              TextField(
+                controller: _emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                   border: OutlineInputBorder()
+                ),
+              ),
               const SizedBox(height: 16),
               PasswordField(
                 controller: _passwordController,
@@ -128,7 +146,7 @@ class registerPage extends StatefulWidget{
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton.icon(
-                  onPressed: _isLoading ? null : _handleGoogleSignIn,
+                  onPressed: _isLoading ? null :  handleGoogleRegister,
                   icon: _isLoading
                       ? const SizedBox(
                     width: 20,

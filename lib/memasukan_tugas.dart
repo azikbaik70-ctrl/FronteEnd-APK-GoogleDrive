@@ -20,17 +20,37 @@ class _MemasukanTugasState extends State<MemasukanTugas> {
     if (_namaTugasController.text.isNotEmpty &&
         _deadlineController.text.isNotEmpty) {
       setState(() {
+
         daftarTugas.add({
           "nama": _namaTugasController.text,
           "deadline": _deadlineController.text,
         });
       });
+      final tugasBaru = Tugas(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        namaTugas: _namaTugasController.text,
+        mataPelajaran: 'MTK',
+        isDiserahkan: false,
+
+      );
+      if (widget.daftarTugasNotifier != null) {
+        final listSekarang = List<Tugas>.from(widget.daftarTugasNotifier!.value);
+        listSekarang.add(tugasBaru);
+        widget.daftarTugasNotifier!.value = listSekarang;
+      }
       _namaTugasController.clear();
       _deadlineController.clear();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Tugas baru berhasil ditambahkan"),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
   }
 
-  void _serahkanTugasMTK() {
+  void _serahkanTugas() {
     if (widget.daftarTugasNotifier != null) {
       List<Tugas> tugasTerupdate = List.from(widget.daftarTugasNotifier!.value);
       int index = tugasTerupdate.indexWhere((tugas) => tugas.id == 'mtk-01');
@@ -112,7 +132,7 @@ class _MemasukanTugasState extends State<MemasukanTugas> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _serahkanTugasMTK,
+                onPressed: _serahkanTugas,
                 icon: const Icon(Icons.check_circle),
                 label: const Text("Serahkan & Sesuaikan Tugas MTK"),
                 style: ElevatedButton.styleFrom(

@@ -38,7 +38,7 @@ class StreakDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<StreakProvider>();
-    final  daftarTugasSiswa = TugasSiswaState().masterDaftarTugas;
+    final  daftarTugasSiswa = TugasSiswaState().namaTugas;
 
 
     return Scaffold(
