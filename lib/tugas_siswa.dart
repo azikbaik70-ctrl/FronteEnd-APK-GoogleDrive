@@ -52,12 +52,22 @@ class TugasSiswaState extends State<TugasSiswa> {
     final listNotifier = widget.daftarTugasNotifier!.value;
     setState(() {
       for (var tugasModel in listNotifier) {
-        for (var item in namaTugas) {
-          // Jika mata pelajaran atau nama tugas cocok, update status isSelesai!
-          if (item.kategori.toUpperCase() == tugasModel.mataPelajaran.toUpperCase() ||
-              item.judul.toLowerCase().contains(tugasModel.namaTugas.toLowerCase())) {
-            item.isSelesai = tugasModel.isDiserahkan;
-          }
+
+        final index = namaTugas.indexWhere((item) =>
+            item.judul.toLowerCase() == tugasModel.namaTugas.toLowerCase());
+        if (index !=  -1) {
+          namaTugas[index].isSelesai = tugasModel.isDiserahkan;
+        }  else {
+          namaTugas.insert(
+            0,
+            ItemTugas(
+              judul: tugasModel.namaTugas,
+              kategori:  tugasModel.mataPelajaran.toUpperCase(),
+              deskripsi: 'Tugas baru yang dimasukkan oleh guru.',
+              isSelesai: tugasModel.isDiserahkan,
+              tanggalDibuat: DateTime.now(),
+            ),
+          );
         }
       }
     });
