@@ -34,8 +34,100 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _nameController = TextEditingController(text: widget.currentName);
     _bioController = TextEditingController(text: widget.currentBio);
   }
+
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _selectedImage = File(pickedFile.path);
+      });
+    }
+  }
+
+  Future<void> _updateProfile() async {
+    setState(() => _isLoading = true);
+      try {
+        var request = http.MultipartRequest(
+          'POST',
+          Uri.parse('$baseUrl/profile/update'),
+        );
+        
+        request.headers.addAll({
+          'Authorization' : 'Bearer ${widget.token}',
+          'Accept' : 'application/json',
+        });
+        request.fields['name'] = _nameController.text;
+        request.fields['bio'] = _bioController.text;
+
+        if (_selectedImage !=null) {
+          request.files.add(
+            await http.MultipartFile.fromPath('avatar', _selectedImage!.path),
+          );
+        }
+        var streamedResponse = await request.send();
+        var response = await http.Response.fromStream(streamedResponse);
+
+        if (response.statusCode == 200) {
+          var responseData = json.decode(response.body);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Profil berhasil di perbarui!')),
+            );
+            Navigator.pop(context, responseData['data']);
+          }
+        } else {
+          throw Exception('Gagal memperbarui profil: ${response.body}');
+        }
+    } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Terjadi kesalahan: $e')),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text ('Mengubah profil')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: ListView(
+          children: [
+            Center(
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 60,
+                    backgroundImage: _selectedImage !=null
+                      ? FileImage(_selectedImage!) as ImageProvider
+                       : (widget.currentAvatarUrl != null
+                        ? NetworkImage(widget.currentAvatarUrl!)
+                        : const AssetImage('assets/default_avtar.png')),
+                    ),
+               Positioned(
+                 bottom: 0,
+                 right: 0,
+                 child: IconButton(
+                   onPressed: _pickImage,
+                   icon: const Icon(Icons.camera_alt),
+                   style: IconButton.styleFrom(
+                     backgroundColor: Colors.blue,
+                     foregroundColor: Colors.white
+                   ),
+                 ),
+               )
+                  
+                ],
+              )
+            )
+          ],
+        ),
+      ),
+    );
   }
 }
