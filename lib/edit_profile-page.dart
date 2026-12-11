@@ -120,11 +120,31 @@ class _EditProfilePageState extends State<EditProfilePage> {
                      foregroundColor: Colors.white
                    ),
                  ),
-               )
+               ),
                   
                 ],
               )
-            )
+            ),
+            const SizedBox(height: 24),
+            
+            TextField(
+              controller: _bioController,
+              decoration: const InputDecoration(
+                labelText: 'Keterangan / Jabatan (misal:ketua kelas)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            
+            ElevatedButton(
+              onPressed: _isLoading ? null :  _updateProfile,
+              style: ElevatedButton.styleFrom(
+                padding:  const EdgeInsets.symmetric(vertical: 16),
+              ),
+              child: _isLoading
+              ? const CircularProgressIndicator()
+              : const Text('Simpan Perubahan'),
+            ),
           ],
         ),
       ),
