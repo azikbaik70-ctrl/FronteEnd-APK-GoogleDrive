@@ -34,6 +34,8 @@
 - Tiket 17: membuat semacam button yang di mana button tersebut isinya itu mencocokan hasil dari pembuatan password baru tersebut di halaman register jadi ,button ini di rancang untuk mencocokan apakah password nya sesuai atau tidak , jadi ada button pembuatan password ,sama yang ini yaitu password
 - Tiket 18: membuat si akses buat masuk ke halaman  aplikasi tersebut itu bisa melalui akses akun google , tetapi harus di bagian register memasuki  akun dengan akun google contoh button, 'memasukin akun dengan akun google anda' jadi  button itu meminta si user buat memasukin akunnya , supaya di bagian halaman login pas si user sudah daftar dia tidak capek capek buat memasukin
 password nya , dan hanya mengklik button memasuki akun melalui akun google, dan ketika user langsung memencet button memasuki  halaman menggunakan akun gogole di halaman login makan akan terdeteksi bahwa user tersebut belum membuat akun di halaman register.
+- TIket 19:  membuat fitur mengirim tugas dengan aman, jadi saat user mengirim file  , jpg dan lain lain, lalu ingin mengirim nya kepada guru atau kepada teman jadi si fitur ini  otomatis mengunci supaya tidak bisa di lihat orleh orang lain hanya kepada  orang yang di kirim saja yang bisa lihat , semisal guru nya saja yang bisa lihat.
+- Tiket 20: menambahkan fitur untuk mengedit foto sisiwa dengan icons
 ###
 - NOTE::
 - file yang di tugas_siswa.dart itu make data dami jadi saat masih di localhost kita ngbuat data dami yaitu menambahkan tugas padahal seharusnya  itu tugas  guru nah kalo udah di publish / jalan di di production itu bakalan di rubah menjadi data asli dan tidak memasukan data dami lagi yang tadi jadi hanya untuk sementara 

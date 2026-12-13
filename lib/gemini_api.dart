@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:http/http.dart 'as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:apk_pertama/tugas_siswa.dart';
 import 'package:apk_pertama/Upload_tugas-siswa-siswi.dart';
@@ -14,6 +16,7 @@ class HalamanTugasSiswa extends StatefulWidget{
 }
 // Syntax final FotoTugas = ... itu mengambil dari file Upload_tugas-siswa-siswi.dart
 class HalamanTugasSiswaState extends State<HalamanTugasSiswa> {
+  static const String _laravelUrl = "http://10.0.2.2:8000/api/analyze-task";
   final  halamanTugas = TugasSiswaState().namaTugas;
   final _FotoTugas =  UploadTugasState().ambilFotoTugas;
 
@@ -21,7 +24,7 @@ class HalamanTugasSiswaState extends State<HalamanTugasSiswa> {
   bool _sedangMengecek = false;
   String? _hasilValidasiAI;
 
-  final String _apiKey =  dotenv.env['AQ.Ab8RN6JE5KyoTYJUSCB0TRzRiZ6Yf0BA01WKB27Ad15n_d44ng'] ?? '';
+
 
   Future<void> _pilihFotoTugas() async {
     final picker = ImagePicker();
@@ -42,12 +45,10 @@ class HalamanTugasSiswaState extends State<HalamanTugasSiswa> {
       _sedangMengecek = true;
     });
     try {
-      final model = GenerativeModel(
-        model: 'gemini-2.5-flash',
-        apiKey: _apiKey,
-      );
+
         final prompt = '''
       Anda adalah asisten guru yang bertugas memeriksa kelengkapan dan kesesuaian pengumpulan tugas siswa.
+   
       
       Instruksi Tugas yang Diminta:
       - Halaman, Materi/Tentang: $halamanTugas
@@ -63,17 +64,29 @@ class HalamanTugasSiswaState extends State<HalamanTugasSiswa> {
       Alasan: [Penjelasan singkat]
       ''';
 
-        final Uint8List imageBytes= await _fotoTugasSiswa!.readAsBytesSync();
-
-        final response = await model.generateContent([
-          Content.multi([
-            TextPart(prompt),
-            DataPart('image/jpeg', imageBytes),
-          ])
-        ]);
-        setState(() {
-          _hasilValidasiAI = response.text;
-        });
+        final Uint8List imageBytes= await _fotoTugasSiswa!.readAsBytes();
+        final String base64Image = base64Encode(imageBytes);
+        final response = await http.post(
+          Uri.parse(_laravelUrl),
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+            },
+         body: jsonEncode({
+         "prompt": prompt,
+         "image": base64Image,
+          }),
+        );
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          setState(() {
+            _hasilValidasiAI = data['anlysis'] ?? "Tidak ada hasil analisis.";
+          });
+        } else{
+          setState(() {
+            _hasilValidasiAI = "Gagal terhubung ke server Laravel (${response.statusCode}).";
+          });
+        }
     } catch (e) {
       setState(() {
         _hasilValidasiAI = "Terjadi Kesalahan saat Memeriksa tugas: $e";
