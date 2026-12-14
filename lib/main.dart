@@ -15,7 +15,7 @@ import 'package:apk_pertama/routers.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:apk_pertama/streak_dashboard.dart';
 import 'package:apk_pertama/streak_badge.dart';
-
+import 'package:apk_pertama/edit_profile-page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(
@@ -38,19 +38,22 @@ Future<void> main() async {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String token;
+  const HomeScreen({super.key, required this.token});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String pesan = "Memuat data...";
-
+  int indexMenu = 0;
+  int indexSubMenu = 0;
+  String pesan = 'Memuat...';
+  final String baseUrl = 'http://10.0.2.2:8000/api';
   // Fungsi untuk mengambil data dari PHP XAMPP
   Future<void> ambilData() async {
-    final url = Uri.parse('http://192.168.1'); 
-    
+    final url = Uri.parse('http://192.168.1');
+
     try {
       final response = await http.get(url);
 
@@ -85,6 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   
@@ -100,7 +105,10 @@ class MyApp extends StatelessWidget {
 }
 
 class HalamanUtama extends StatefulWidget {
-  const HalamanUtama({super.key});
+  final String token;
+
+  const HalamanUtama({super.key, required this.token});
+
 
   @override
   State<HalamanUtama> createState() => _HalamanUtamaState();
@@ -109,6 +117,38 @@ class HalamanUtama extends StatefulWidget {
 class _HalamanUtamaState extends State<HalamanUtama> {
   int indexMenu = 0;
   int indexSubMenu = 0;
+  String userName = 'Memuat...';
+  String userBio = '';
+  String? userAvatarUrl;
+
+  final String baseUrl = 'http://10.0.2';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchUserProfile();
+  }
+  Future<void> _fetchUserProfile() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/profile'),
+        headers: {
+          'Autohorzation' : 'Baerer ${widget.token}',
+          'Accept' : 'application/json',
+        },
+      );
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body)['data'];
+        setState(() {
+          userName = data['name'] ?? '';
+          userBio = data['bio'] ?? '';
+          userAvatarUrl = data['avatar_url'] ?? '';
+        });
+      }
+    } catch (e) {
+      debugPrint('Gagal mengambil profil: $e');
+    }
+  }
 
   Widget _dapatkanHalaman(int index) {
     switch (index) {
@@ -134,22 +174,51 @@ class _HalamanUtamaState extends State<HalamanUtama> {
     final bool isMobile = MediaQuery.of(context).size.width < 600;
 
     return Scaffold(
+
       appBar: AppBar(
-        title: const Text(
-          'SMP Negeri 1 Bogor',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        centerTitle: true,
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 12.0),
-            child: Center(child: Streakbadge()),
+        title: const Text('Halaman Utama'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.person),
+            tooltip: 'Edit Profil',
+            onPressed: ()  async {
+              final updateData = await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          EditProfilePage(
+                            token: widget.token,
+                            currentName: userName,
+                            currentBio: userBio,
+                            currentAvatarUrl: userAvatarUrl,
+                          )
+                  )
+              );
+            },
           ),
+
+
+
+
+        leading: const[
+          Padding(
+            padding: EdgeInsets.only(left: 12.0),
+            child: Center(child: Streakbadge()),
+           ),
+       title: const Text(
+        'SMP Negeri 1 Bogor',
+        style: TextStyle   title: co(fontWeight: FontWeight.bold, fontSize: 18),
+    ),
+    centerTitle: true,
         ],
         backgroundColor: Colors.purple.shade900,
         foregroundColor: Colors.white,
         elevation: 2,
-      ),
+        ),
+
+
+
+
       body: isMobile
           ? _dapatkanHalaman(indexMenu)
           : Row(
