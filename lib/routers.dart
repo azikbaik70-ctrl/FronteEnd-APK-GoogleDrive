@@ -11,6 +11,6 @@ class AppRouters {
   static Map<String, WidgetBuilder> get routes => {
     login: (context) => const loginpage(),
     register: (context) => const registerPage(),
-    home: (context) => const HalamanUtama(),
+    home: (context) => const HalamanUtama(token: ''),
   };
 }

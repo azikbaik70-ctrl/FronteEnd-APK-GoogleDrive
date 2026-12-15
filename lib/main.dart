@@ -38,8 +38,7 @@ Future<void> main() async {
 }
 
 class HomeScreen extends StatefulWidget {
-  final String token;
-  const HomeScreen({super.key, required this.token});
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -121,7 +120,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   String userBio = '';
   String? userAvatarUrl;
 
-  final String baseUrl = 'http://10.0.2';
+  final String baseUrl = 'http://10.0.2.2:8000/api';
 
   @override
   void initState() {
@@ -176,40 +175,41 @@ class _HalamanUtamaState extends State<HalamanUtama> {
     return Scaffold(
 
       appBar: AppBar(
-        title: const Text('Halaman Utama'),
+      leading: const Padding(
+        padding: EdgeInsets.only(left: 12.0),
+        child: Center(child: Streakbadge()),
+      ),
+        title: const Text(
+          'SMP Negeri 1 Bogor',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        centerTitle: true,
+
         actions: [
           IconButton(
             icon: const Icon(Icons.person),
             tooltip: 'Edit Profil',
-            onPressed: ()  async {
+            onPressed: () async {
               final updateData = await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          EditProfilePage(
-                            token: widget.token,
-                            currentName: userName,
-                            currentBio: userBio,
-                            currentAvatarUrl: userAvatarUrl,
-                          )
+                context,
+                MaterialPageRoute(
+                  builder: (context) => EditProfilePage(
+                    token: widget.token,
+                    currentName: userName,
+                    currentBio: userBio,
+                    currentAvatarUrl: userAvatarUrl,
                   )
+                )
               );
-            },
-          ),
-
-
-
-
-        leading: const[
-          Padding(
-            padding: EdgeInsets.only(left: 12.0),
-            child: Center(child: Streakbadge()),
-           ),
-       title: const Text(
-        'SMP Negeri 1 Bogor',
-        style: TextStyle   title: co(fontWeight: FontWeight.bold, fontSize: 18),
-    ),
-    centerTitle: true,
+              if (updateData != null ) {
+                setState(() {
+                  userName = updateData['name'] ?? userName;
+                  userBio = updateData['bio'] ?? userBio;
+                  userAvatarUrl = updateData['avatar_url'] ?? userAvatarUrl;
+                });
+              }
+            }
+          )
         ],
         backgroundColor: Colors.purple.shade900,
         foregroundColor: Colors.white,
