@@ -2,18 +2,55 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:http/http.dart' as path;
+import 'package:path/path.dart' as path;
+
 
 class UploadTugas extends StatefulWidget {
-  const UploadTugas({super.key});
+  const UploadTugas({super.key})
 
   @override
    State<UploadTugas> createState() => UploadTugasState();
 }
 class UploadTugasState extends State<UploadTugas> {
+  String generatePreviewNamaFile(String judulHalamanTugas, String namaSiswa, File fileAsli) {
+    String ekstensi = path.extension(fileAsli.path);
+    String cleanJudul = judulHalamanTugas.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    String cleanNama = namaSiswa.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    return '${cleanJudul}_$cleanNama$ekstensi';
+  }
+
+  Future<void> uploadTugas({
+    required String token,
+    required int tugasId,
+    required File fileTugas,
+  }) async {
+    var uri = Uri.parse('http://10.0.2'); // Sesuaikan URL API
+    var request = http.MultipartRequest('POST', uri);
+
+    request.headers['Authorization'] = 'Bearer $token';
+    request.headers['Accept'] = 'application/json';
+
+    request.fields['tugas_id'] = tugasId.toString();
+
+    // Kirim file dengan nama aslinya, nanti Laravel yang otomatis rename
+    request.files.add(
+      await http.MultipartFile.fromPath('file_tugas', fileTugas.path),
+    );
+
+    var response = await request.send();
+    if (response.statusCode == 200) {
+      print('Berhasil upload dan rename otomatis!');
+    } else {
+      print('Gagal upload: ${response.statusCode}');
+    }
+  }
+
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
 
   Future<void> ambilFotoTugas(ImageSource source) async {
+
     try {
       final XFile? pickedFile = await _picker.pickImage(
         source: ImageSource.camera,

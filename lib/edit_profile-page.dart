@@ -9,6 +9,8 @@ class EditProfilePage extends StatefulWidget {
   final String token;
   final String currentName;
   final String currentBio;
+  final String currentAbsen;
+  final String currentKelas;
   final String? currentAvatarUrl;
 
   const EditProfilePage({
@@ -16,6 +18,8 @@ class EditProfilePage extends StatefulWidget {
     required this.token,
     required this.currentName,
     required this.currentBio,
+    required this.currentAbsen,
+    required this.currentKelas,
     this.currentAvatarUrl,
 });
 @override
@@ -24,15 +28,34 @@ class EditProfilePage extends StatefulWidget {
 class _EditProfilePageState extends State<EditProfilePage> {
   late TextEditingController _nameController;
   late TextEditingController _bioController;
+  late TextEditingController _absenController;
+  late TextEditingController _kelasController;
   File? _selectedImage;
+  String? _selectedkelas;
+  String? _selectedabsen;
+
+  final List<String> _opsiKelas = [
+    '7A', '7B', '7C', '7D',
+    '8A', '8B', '8C', '8D',
+    '9A', '9B', '9C','9D'
+  ];
+
+
+  final List<String> _opsiAbsen = List.generate(32, (index) => '${index + 1}');
   bool _isLoading = false;
   final String baseUrl = 'http://10.0.2.2:8000';
+
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.currentName);
     _bioController = TextEditingController(text: widget.currentBio);
+    _absenController = TextEditingController(text: widget.currentAbsen);
+    _kelasController  = TextEditingController(text: widget.currentKelas);
+    _selectedkelas = _opsiKelas.contains(widget.currentKelas)
+    ? widget.currentKelas
+     : null;
   }
 
   Future<void> _pickImage() async {
@@ -60,6 +83,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
         });
         request.fields['name'] = _nameController.text;
         request.fields['bio'] = _bioController.text;
+        request.fields['kelas'] = _kelasController.text;
+        request.fields['Absen'] = _absenController.text;
 
         if (_selectedImage !=null) {
           request.files.add(
@@ -135,7 +160,29 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
             ),
             const SizedBox(height: 24),
-            
+
+             DropdownButtonFormField<String>(
+               value: _selectedkelas,
+               hint: const Text('Pilih Kelas Anda'),
+               decoration: const InputDecoration(
+                 labelText: 'Kelas',
+                 border: OutlineInputBorder(),
+                 prefixIcon: Icon(Icons.class_),
+               ),
+               items: _opsiKelas.map((String kelas) {
+                 return DropdownMenuItem<String> (
+                   value: kelas,
+                   child: Text(kelas),
+                 );
+               }).toList(),
+               onChanged: (String? newValue) {
+                 setState(() {
+                   _selectedkelas = newValue;
+                 });
+               },
+              ),
+
+            const SizedBox(height:24),
             ElevatedButton(
               onPressed: _isLoading ? null :  _updateProfile,
               style: ElevatedButton.styleFrom(
