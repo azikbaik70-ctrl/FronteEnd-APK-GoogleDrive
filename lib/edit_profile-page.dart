@@ -183,6 +183,27 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ),
 
             const SizedBox(height:24),
+            DropdownButtonFormField<String>(
+              value: _selectedkelas,
+              hint: const Text('Pilih Absen Anda'),
+              decoration: const InputDecoration(
+                labelText: 'Absen',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.touch_app_rounded),
+              ),
+              items: _opsiAbsen.map((String absen) {
+                return DropdownMenuItem<String> (
+                  value: absen,
+                  child: Text(absen),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedabsen = newValue;
+                });
+              },
+            ),
+            const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _isLoading ? null :  _updateProfile,
               style: ElevatedButton.styleFrom(

@@ -118,6 +118,8 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   int indexSubMenu = 0;
   String userName = 'Memuat...';
   String userBio = '';
+  String userAbsen = '1';
+  String userKelas = '';
   String? userAvatarUrl;
 
   final String baseUrl = 'http://10.0.2.2:8000/api';
@@ -197,6 +199,8 @@ class _HalamanUtamaState extends State<HalamanUtama> {
                     token: widget.token,
                     currentName: userName,
                     currentBio: userBio,
+                    currentAbsen: userAbsen,
+                    currentKelas: userKelas,
                     currentAvatarUrl: userAvatarUrl,
                   )
                 )

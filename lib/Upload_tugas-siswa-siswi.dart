@@ -2,23 +2,19 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:http/http.dart' as path;
+import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as path;
 
 
 class UploadTugas extends StatefulWidget {
-  const UploadTugas({super.key})
+  const UploadTugas({super.key});
 
   @override
    State<UploadTugas> createState() => UploadTugasState();
 }
 class UploadTugasState extends State<UploadTugas> {
-  String generatePreviewNamaFile(String judulHalamanTugas, String namaSiswa, File fileAsli) {
-    String ekstensi = path.extension(fileAsli.path);
-    String cleanJudul = judulHalamanTugas.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
-    String cleanNama = namaSiswa.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
-    return '${cleanJudul}_$cleanNama$ekstensi';
-  }
+
+
 
   Future<void> uploadTugas({
     required String token,
