@@ -33,6 +33,12 @@ void initState() {
   selectedKelas = widget.kelasDariProfil;
   selectedAbsen = widget.absenDariProfil;
 }
+@override
+Widget  build(BuildContext context) {
+  bool isProfileLengkap = widget.kelasDariProfil != null && widget.absenDariProfil !=null;
+
+}
+}
 
   Future<void> uploadTugas({
     required String token,
