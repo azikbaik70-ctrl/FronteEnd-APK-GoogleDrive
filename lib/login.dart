@@ -31,7 +31,7 @@ class _loginpageState extends State<loginpage> {
     try {
       // 1. KIRIM DATA KE API LARAVEL
       final response = await http.post(
-        Uri.parse('http://10.0.2.2:8000/api/login'), // Sesuaikan port Laravel abang (misal 8000 atau 8080)
+        Uri.parse('http://10.0.2.2:8000/api/login'),
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',

@@ -1,5 +1,6 @@
 
 import 'dart:io';
+import 'package:apk_pertama/gemini_api.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -7,21 +8,38 @@ import 'package:path/path.dart' as path;
 
 
 class UploadTugas extends StatefulWidget {
-  const UploadTugas({super.key});
+  final String? kelasDariProfil;
+  final int? absenDariProfil;
+  const UploadTugas({
+    super.key,
+    this.kelasDariProfil,
+    this.absenDariProfil,
+});
 
   @override
    State<UploadTugas> createState() => UploadTugasState();
 }
 class UploadTugasState extends State<UploadTugas> {
 
+String? selectedKelas;
+int? selectedAbsen;
 
+final List<String> daftarKelas = ['8A', '8B', '8C', '8D', '8E', '8F', '8G', '8H'];
+final List<int> daftarAbsen = List.generate(32,(index) => index +1);
+
+@override
+void initState() {
+  super.initState();
+  selectedKelas = widget.kelasDariProfil;
+  selectedAbsen = widget.absenDariProfil;
+}
 
   Future<void> uploadTugas({
     required String token,
     required int tugasId,
     required File fileTugas,
   }) async {
-    var uri = Uri.parse('http://10.0.2'); // Sesuaikan URL API
+    var uri = Uri.parse('http://10.0.2.2:8000/api'); // Sesuaikan URL API
     var request = http.MultipartRequest('POST', uri);
 
     request.headers['Authorization'] = 'Bearer $token';
