@@ -21,24 +21,76 @@ class UploadTugas extends StatefulWidget {
 }
 class UploadTugasState extends State<UploadTugas> {
 
-String? selectedKelas;
-int? selectedAbsen;
+  String? selectedKelas;
+  int? selectedAbsen;
 
-final List<String> daftarKelas = ['8A', '8B', '8C', '8D', '8E', '8F', '8G', '8H'];
-final List<int> daftarAbsen = List.generate(32,(index) => index +1);
+  final List<String> daftarKelas = [
+    '8A',
+    '8B',
+    '8C',
+    '8D',
+    '8E',
+    '8F',
+    '8G',
+    '8H'
+  ];
+  final List<int> daftarAbsen = List.generate(32, (index) => index + 1);
 
-@override
-void initState() {
-  super.initState();
-  selectedKelas = widget.kelasDariProfil;
-  selectedAbsen = widget.absenDariProfil;
-}
-@override
-Widget  build(BuildContext context) {
-  bool isProfileLengkap = widget.kelasDariProfil != null && widget.absenDariProfil !=null;
+  @override
+  void initState() {
+    super.initState();
+    selectedKelas = widget.kelasDariProfil;
+    selectedAbsen = widget.absenDariProfil;
+  }
 
-}
-}
+  @override
+  Widget build(BuildContext context) {
+    bool isProfileLengkap = widget.kelasDariProfil != null &&
+        widget.absenDariProfil != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          isProfileLengkap
+              ? 'Data otomatis terisi dari profil(ubah jika tidak sesuai):'
+              : 'Lengkapi Kelas & Absebn sekali ini(akan tersimpan otomatis):',
+          style: TextStyle(
+            fontSize: 13,
+            color: isProfileLengkap ? Colors.grey[700] : Colors.orange[800],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                value: selectedKelas,
+                hint: const Text('Pilih Kelas'),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+                items: daftarKelas.map((k) =>
+                    DropdownMenuItem(value: k, child: Text(k))).toList(),
+                onChanged: (val) => setState(() => selectedKelas = val),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                value: selectedAbsen,
+                hint: const Text('pilih Absen'),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
+                items: daftarAbsen
+                    .map((a) =>
+                    DropdownMenuItem(value: a, child: Text('Absen $a')))
+                    .toList(),
+                onChanged: (val) => setState(() => selectedAbsen = val),
+              ),
+            )
+          ],
+        )
+      ],
+    );
+  }
+
 
   Future<void> uploadTugas({
     required String token,
@@ -70,7 +122,6 @@ Widget  build(BuildContext context) {
   final ImagePicker _picker = ImagePicker();
 
   Future<void> ambilFotoTugas(ImageSource source) async {
-
     try {
       final XFile? pickedFile = await _picker.pickImage(
         source: ImageSource.camera,
@@ -82,48 +133,50 @@ Widget  build(BuildContext context) {
         });
       }
     } catch (e) {
-       print("Error picking image: $e");
-      }
+      print("Error picking image: $e");
     }
-    void tampilkanPilihanSumber() {
+  }
+
+  void tampilkanPilihanSumber() {
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-        builder: (BuildContext bc) {
+      ),
+      builder: (BuildContext bc) {
         return SafeArea(
-          child: Wrap(
-            children: <Widget> [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  'Pilih Sumber Foto Tugas',
-                  style: TextStyle(fontSize:  18, fontWeight: FontWeight.bold),
+            child: Wrap(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    'Pilih Sumber Foto Tugas',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
-              ),
-              ListTile(
-                leading: Icon(Icons.photo_camera,  color: Colors.blue),
-                title: Text('Kamera'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                 ambilFotoTugas(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.photo_library,  color: Colors.blue),
-                title: Text('Galeri'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  ambilFotoTugas(ImageSource.gallery);
-                },
-              ),
-            ],
-          )
+                ListTile(
+                  leading: Icon(Icons.photo_camera, color: Colors.blue),
+                  title: Text('Kamera'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    ambilFotoTugas(ImageSource.camera);
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.photo_library, color: Colors.blue),
+                  title: Text('Galeri'),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    ambilFotoTugas(ImageSource.gallery);
+                  },
+                ),
+              ],
+            )
         );
       },
     );
-  }
+
+
 
     @override
     Widget build(BuildContext context) {
@@ -133,33 +186,36 @@ Widget  build(BuildContext context) {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _imageFile !=null
-              ? ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.file(_imageFile!, height: 250,width: 250, fit: BoxFit.cover),
-          )
-         : Container(
-          height: 250,
-          width: 250,
-        decoration: BoxDecoration(
-          color: Colors.grey[300],
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(Icons.image, size: 80, color: Colors.grey),
-      ),
+              _imageFile != null
+                  ? ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.file(
+                    _imageFile!, height: 250, width: 250, fit: BoxFit.cover),
+              )
+                  : Container(
+                height: 250,
+                width: 250,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.image, size: 80, color: Colors.grey),
+              ),
               SizedBox(height: 30),
 
-                ElevatedButton.icon(
-                  onPressed: tampilkanPilihanSumber,
-                  icon: Icon(Icons.add_a_photo),
-                  label: Text('Pilih Foto Tugas'),
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  ),
+              ElevatedButton.icon(
+                onPressed: tampilkanPilihanSumber,
+                icon: Icon(Icons.add_a_photo),
+                label: Text('Pilih Foto Tugas'),
+                style: ElevatedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
+              ),
             ],
           ),
         ),
       );
     }
   }
+}
+
