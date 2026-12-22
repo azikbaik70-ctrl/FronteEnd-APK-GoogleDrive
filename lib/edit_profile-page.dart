@@ -130,9 +130,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     radius: 60,
                     backgroundImage: _selectedImage !=null
                       ? FileImage(_selectedImage!) as ImageProvider
-                       : (widget.currentAvatarUrl != null
+                       : (widget.currentAvatarUrl != null && widget.currentAvatarUrl!.isNotEmpty
                         ? NetworkImage(widget.currentAvatarUrl!)
-                        : const AssetImage('assets/default_avtar.png')),
+                        : null),
+                    child: (_selectedImage == null && (widget.currentAvatarUrl == null || widget.currentAvatarUrl!.isEmpty))
+                        ? const Icon(Icons.person, size: 60, color: Colors.grey)
+                        : null,
                     ),
                Positioned(
                  bottom: 0,
@@ -162,7 +165,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             const SizedBox(height: 24),
 
              DropdownButtonFormField<String>(
-               value: _selectedkelas,
+               value:  _opsiKelas.contains(_selectedkelas) ? _selectedkelas : null,
                hint: const Text('Pilih Kelas Anda'),
                decoration: const InputDecoration(
                  labelText: 'Kelas',

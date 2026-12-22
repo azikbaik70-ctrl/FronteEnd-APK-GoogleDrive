@@ -118,7 +118,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
   int indexSubMenu = 0;
   String userName = 'Memuat...';
   String userBio = '';
-  String userAbsen = '1';
+  String userAbsen = '';
   String userKelas = '';
   String? userAvatarUrl;
 

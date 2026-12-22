@@ -53,7 +53,7 @@ class UploadTugasState extends State<UploadTugas> {
         Text(
           isProfileLengkap
               ? 'Data otomatis terisi dari profil(ubah jika tidak sesuai):'
-              : 'Lengkapi Kelas & Absebn sekali ini(akan tersimpan otomatis):',
+              : 'Lengkapi Kelas & Absen sekali ini(akan tersimpan otomatis):',
           style: TextStyle(
             fontSize: 13,
             color: isProfileLengkap ? Colors.grey[700] : Colors.orange[800],
@@ -64,7 +64,7 @@ class UploadTugasState extends State<UploadTugas> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
-                value: selectedKelas,
+                value:  daftarKelas.contains(selectedKelas) ? selectedKelas : null,
                 hint: const Text('Pilih Kelas'),
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 items: daftarKelas.map((k) =>
@@ -75,7 +75,7 @@ class UploadTugasState extends State<UploadTugas> {
             const SizedBox(width: 12),
             Expanded(
               child: DropdownButtonFormField<int>(
-                value: selectedAbsen,
+                value: daftarAbsen.contains(selectedAbsen) ? selectedAbsen : null,
                 hint: const Text('pilih Absen'),
                 decoration: const InputDecoration(border: OutlineInputBorder()),
                 items: daftarAbsen
