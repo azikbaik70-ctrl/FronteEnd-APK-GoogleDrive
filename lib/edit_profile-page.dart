@@ -37,7 +37,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   final List<String> _opsiKelas = [
     '7A', '7B', '7C', '7D',
     '8A', '8B', '8C', '8D',
-    '9A', '9B', '9C','9D'
+    '9A', '9B', '9C', '9D'
   ];
 
 
@@ -52,10 +52,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _nameController = TextEditingController(text: widget.currentName);
     _bioController = TextEditingController(text: widget.currentBio);
     _absenController = TextEditingController(text: widget.currentAbsen);
-    _kelasController  = TextEditingController(text: widget.currentKelas);
+    _kelasController = TextEditingController(text: widget.currentKelas);
     _selectedkelas = _opsiKelas.contains(widget.currentKelas)
-    ? widget.currentKelas
-     : null;
+        ? widget.currentKelas
+        : null;
   }
 
   Future<void> _pickImage() async {
@@ -71,50 +71,57 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<void> _updateProfile() async {
     setState(() => _isLoading = true);
-      try {
-        var request = http.MultipartRequest(
-          'POST',
-          Uri.parse('$baseUrl/profile/update'),
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$baseUrl/api/profile/update'),
+      );
+
+
+
+      request.headers['Authorization'] = 'Bearer ${widget.token}';
+      request.headers['Accept'] = 'application/json';
+
+      request.fields['name'] = _nameController.text;
+      request.fields['bio'] = _bioController.text;
+      request.fields['kelas'] = _kelasController.text ?? '';
+      request.fields['Absen'] = _absenController.text ?? '';
+
+      if (_selectedImage != null) {
+        request.files.add(
+          await http.MultipartFile.fromPath('avatar', _selectedImage!.path),
         );
-        
-        request.headers.addAll({
-          'Authorization' : 'Bearer ${widget.token}',
-          'Accept' : 'application/json',
-        });
-        request.fields['name'] = _nameController.text;
-        request.fields['bio'] = _bioController.text;
-        request.fields['kelas'] = _kelasController.text;
-        request.fields['Absen'] = _absenController.text;
+      }
+      var streamedResponse = await request.send();
+      var response = await http.Response.fromStream(streamedResponse);
 
-        if (_selectedImage !=null) {
-          request.files.add(
-            await http.MultipartFile.fromPath('avatar', _selectedImage!.path),
-          );
-        }
-        var streamedResponse = await request.send();
-        var response = await http.Response.fromStream(streamedResponse);
-
-        if (response.statusCode == 200) {
-          var responseData = json.decode(response.body);
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Profil berhasil di perbarui!')),
-            );
-            Navigator.pop(context, responseData['data']);
-          }
-        } else {
-          throw Exception('Gagal memperbarui profil: ${response.body}');
-        }
-    } catch (e) {
+      if (response.statusCode == 200) {
+        var responseData = json.decode(response.body);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Terjadi kesalahan: $e')),
+            const SnackBar(content: Text('Profil berhasil di perbarui!')),
+          );
+          Navigator.pop(context, responseData['data']);
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(
+                'Gagal memperbarui profil (${response.statusCode})')),
           );
         }
-      } finally {
-        if (mounted) setState(() => _isLoading = false);
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Terjadi kesalahan: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -124,37 +131,41 @@ class _EditProfilePageState extends State<EditProfilePage> {
         child: ListView(
           children: [
             Center(
-              child: Stack(
-                children: [
-                  CircleAvatar(
-                    radius: 60,
-                    backgroundImage: _selectedImage !=null
-                      ? FileImage(_selectedImage!) as ImageProvider
-                       : (widget.currentAvatarUrl != null && widget.currentAvatarUrl!.isNotEmpty
-                        ? NetworkImage(widget.currentAvatarUrl!)
-                        : null),
-                    child: (_selectedImage == null && (widget.currentAvatarUrl == null || widget.currentAvatarUrl!.isEmpty))
-                        ? const Icon(Icons.person, size: 60, color: Colors.grey)
-                        : null,
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 60,
+                      backgroundImage: _selectedImage != null
+                          ? FileImage(_selectedImage!) as ImageProvider
+                          : (widget.currentAvatarUrl != null &&
+                          widget.currentAvatarUrl!.isNotEmpty
+                          ? NetworkImage(widget.currentAvatarUrl!)
+                          : null),
+                      child: (_selectedImage == null &&
+                          (widget.currentAvatarUrl == null ||
+                              widget.currentAvatarUrl!.isEmpty))
+                          ? const Icon(
+                          Icons.person, size: 60, color: Colors.grey)
+                          : null,
                     ),
-               Positioned(
-                 bottom: 0,
-                 right: 0,
-                 child: IconButton(
-                   onPressed: _pickImage,
-                   icon: const Icon(Icons.camera_alt),
-                   style: IconButton.styleFrom(
-                     backgroundColor: Colors.blue,
-                     foregroundColor: Colors.white
-                   ),
-                 ),
-               ),
-                  
-                ],
-              )
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: IconButton(
+                        onPressed: _pickImage,
+                        icon: const Icon(Icons.camera_alt),
+                        style: IconButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            foregroundColor: Colors.white
+                        ),
+                      ),
+                    ),
+
+                  ],
+                )
             ),
             const SizedBox(height: 24),
-            
+
             TextField(
               controller: _bioController,
               decoration: const InputDecoration(
@@ -164,30 +175,34 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ),
             const SizedBox(height: 24),
 
-             DropdownButtonFormField<String>(
-               value:  _opsiKelas.contains(_selectedkelas) ? _selectedkelas : null,
-               hint: const Text('Pilih Kelas Anda'),
-               decoration: const InputDecoration(
-                 labelText: 'Kelas',
-                 border: OutlineInputBorder(),
-                 prefixIcon: Icon(Icons.class_),
-               ),
-               items: _opsiKelas.map((String kelas) {
-                 return DropdownMenuItem<String> (
-                   value: kelas,
-                   child: Text(kelas),
-                 );
-               }).toList(),
-               onChanged: (String? newValue) {
-                 setState(() {
-                   _selectedkelas = newValue;
-                 });
-               },
-              ),
-
-            const SizedBox(height:24),
             DropdownButtonFormField<String>(
-              value: _selectedkelas,
+              value: _opsiKelas.contains(_selectedkelas)
+                  ? _selectedkelas
+                  : null,
+              hint: const Text('Pilih Kelas Anda'),
+              decoration: const InputDecoration(
+                labelText: 'Kelas',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.class_),
+              ),
+              items: _opsiKelas.map((String kelas) {
+                return DropdownMenuItem<String>(
+                  value: kelas,
+                  child: Text(kelas),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedkelas = newValue;
+                });
+              },
+            ),
+
+            const SizedBox(height: 24),
+            DropdownButtonFormField<String>(
+              value: _opsiAbsen.contains(_selectedabsen)
+                  ? _selectedabsen
+                  : null,
               hint: const Text('Pilih Absen Anda'),
               decoration: const InputDecoration(
                 labelText: 'Absen',
@@ -195,7 +210,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 prefixIcon: Icon(Icons.touch_app_rounded),
               ),
               items: _opsiAbsen.map((String absen) {
-                return DropdownMenuItem<String> (
+                return DropdownMenuItem<String>(
                   value: absen,
                   child: Text(absen),
                 );
@@ -208,13 +223,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
-              onPressed: _isLoading ? null :  _updateProfile,
+              onPressed: _isLoading ? null : _updateProfile,
               style: ElevatedButton.styleFrom(
-                padding:  const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: _isLoading
-              ? const CircularProgressIndicator()
-              : const Text('Simpan Perubahan'),
+                  ? const CircularProgressIndicator()
+                  : const Text('Simpan Perubahan'),
             ),
           ],
         ),

@@ -20,7 +20,7 @@ class GoogleAuthService {
     scopes: ['email', 'profile'],
   );
 
-  static const String _apiUrl = "http://10.0.2.2/todolist/google_login.php";
+  static const String _apiUrl = "http://10.0.2.2:8000/api/google-login";
 
   /// Fungsi untuk login menggunakan akun Google
   static Future<GoogleAuthResult> signInWithGoogle() async {
