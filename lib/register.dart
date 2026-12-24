@@ -1,26 +1,19 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
-
 import 'package:apk_pertama/RegisterGoogle.dart';
-
-bool _isLoading = false;
-
-
 
 class PasswordField extends StatefulWidget {
   final TextEditingController controller;
   final String labelText;
   final String? Function(String?)? validator;
 
-
-
-
-
   const PasswordField({
     Key? key,
     required this.controller,
     this.labelText = 'Password',
-    this.validator, required InputDecoration decoration,
-})  : super(key: key);
+    this.validator,
+  }) : super(key: key);
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -29,13 +22,10 @@ class PasswordField extends StatefulWidget {
 class _PasswordFieldState extends State<PasswordField> {
   bool _isObscure = true;
 
-
-
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: widget.controller,
-      // Mengatur apakah teks disembunyikan atau ditampilkan
       obscureText: _isObscure,
       validator: widget.validator,
       decoration: InputDecoration(
@@ -43,14 +33,11 @@ class _PasswordFieldState extends State<PasswordField> {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.0),
         ),
-        // Ikon mata di dalam kotak input sebelah kanan
         suffixIcon: IconButton(
           icon: Icon(
-            // Jika tersembunyi tampilkan mata terbuka, jika terlihat tampilkan mata dicoret
             _isObscure ? Icons.visibility : Icons.visibility_off,
           ),
           onPressed: () {
-            // Ubah status saat ikon diklik
             setState(() {
               _isObscure = !_isObscure;
             });
@@ -61,57 +48,111 @@ class _PasswordFieldState extends State<PasswordField> {
   }
 }
 
-class registerPage extends StatefulWidget{
+class registerPage extends StatefulWidget {
   const registerPage({super.key});
 
   @override
- State<registerPage> createState() => _registerPageState();
+  State<registerPage> createState() => _registerPageState();
 }
 
-bool _ifsLoading = false;
- class _registerPageState extends State<registerPage> {
-    final TextEditingController  _usernameController = TextEditingController();
-    final TextEditingController  _passwordController = TextEditingController();
-    final TextEditingController  _emailController= TextEditingController();
+class _registerPageState extends State<registerPage> {
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
 
-    void handleGoogleRegister() async {
-      setState(() => _ifsLoading = true);
-      final result = await GoogleAuthService.signInWithGoogle();
-      setState(() => _ifsLoading = false);
+  bool _registerLoading = false;
+  bool _googleLoading = false;
+
+  Future<void> handleRegister() async {
+    final name = _usernameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Semua bidang harus diisi!')),
+      );
+      return;
+    }
+
+    setState(() => _registerLoading = true);
+
+    try {
+      final response = await http.post(
+        Uri.parse('http://10.0.2.2:8000/api/register'),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'name': name,
+          'email': email,
+          'password': password,
+        }),
+      );
 
       if (!mounted) return;
 
-      if (result.isSuccess) {
-        final namaUser = result.userData?['user']?['nama'] ?? 'User';
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 201 || (response.statusCode == 200 && data['status'] == 'success')) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Akun Anda telah di buat, $namaUser!"),
-            backgroundColor: Colors.green,
-          ),
+          const SnackBar(content: Text('Registrasi berhasil. Silakan login.')),
         );
-        Navigator.pushReplacementNamed(context, '/login');
+        Navigator.pop(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.message),
-            backgroundColor: Colors.orange,
+            content: Text(data['message'] ?? 'Registrasi gagal. Periksa data Anda.'),
           ),
         );
       }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gagal menghubungi server Laravel.')),
+      );
+    } finally {
+      if (mounted) setState(() => _registerLoading = false);
     }
+  }
 
+  void handleGoogleRegister() async {
+    setState(() => _googleLoading = true);
+    final result = await GoogleAuthService.signInWithGoogle();
+    setState(() => _googleLoading = false);
 
+    if (!mounted) return;
 
-    @override
-
-    Widget build(BuildContext context) {
-      return Scaffold(
-        appBar: AppBar(
-          title: const Text('Register'),
+    if (result.isSuccess) {
+      final namaUser = result.userData?['user']?['nama'] ?? 'User';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Akun Anda telah dibuat, $namaUser!"),
+          backgroundColor: Colors.green,
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child:Column(
+      );
+      Navigator.pushReplacementNamed(context, '/login');
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Register'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: SingleChildScrollView(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               TextField(
@@ -119,35 +160,32 @@ bool _ifsLoading = false;
                 decoration: const InputDecoration(
                   labelText: 'Username',
                   hintText: 'Masukan username',
-                  border: OutlineInputBorder()
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.person),
                 ),
               ),
+              const SizedBox(height: 16),
               TextField(
                 controller: _emailController,
                 decoration: const InputDecoration(
                   labelText: 'Email',
-                   border: OutlineInputBorder()
+                  hintText: 'Masukan email',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.email),
                 ),
               ),
               const SizedBox(height: 16),
               PasswordField(
                 controller: _passwordController,
-                  decoration:  const InputDecoration(
-                  labelText: 'Password',
-                  hintText: 'Masukan Password',
-                  border: OutlineInputBorder(
-
-                  )
-                  )
-
+                labelText: 'Password',
               ),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 height: 48,
                 child: OutlinedButton.icon(
-                  onPressed: _isLoading ? null :  handleGoogleRegister,
-                  icon: _isLoading
+                  onPressed: _googleLoading ? null : handleGoogleRegister,
+                  icon: _googleLoading
                       ? const SizedBox(
                     width: 20,
                     height: 20,
@@ -155,7 +193,7 @@ bool _ifsLoading = false;
                   )
                       : const Icon(Icons.g_mobiledata, size: 30, color: Colors.red),
                   label: Text(
-                    _isLoading ? "Memproses..." : "Masuk dengan Google",
+                    _googleLoading ? "Memproses..." : "Masuk dengan Google",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   style: OutlinedButton.styleFrom(
@@ -168,22 +206,20 @@ bool _ifsLoading = false;
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: () {
-                    String username = _usernameController.text;
-                    String password = _passwordController.text;
-                    String email = _emailController.text;
-                    print('Username: $username, Passwrod: $password, email:$email');
-                    Navigator.pop(context);
-                  },
-                  child: const Text('register')
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.purple,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: _registerLoading ? null : handleRegister,
+                  child: _registerLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text('Register'),
                 ),
-              )
+              ),
             ],
           ),
         ),
-      );
-    
-    }
-  
+      ),
+    );
   }
-
+}

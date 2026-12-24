@@ -46,6 +46,7 @@ password nya , dan hanya mengklik button memasuki akun melalui akun google, dan 
 #### Ticket yang sedang berjalan 
 - Tiket 12
 - Tiket 22
+- Tiket 23
 
 #### Ticket yang sudah di selsesaikan 
 - Tiket 3
