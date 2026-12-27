@@ -11,6 +11,10 @@ class AppRouters {
   static Map<String, WidgetBuilder> get routes => {
     login: (context) => const loginpage(),
     register: (context) => const registerPage(),
-    home: (context) => const HalamanUtama(token: ''),
+
+    home: (context) {
+      final token = ModalRoute.of(context)!.settings.arguments as String;
+      return HalamanUtama(token: token);
+    },
   };
 }

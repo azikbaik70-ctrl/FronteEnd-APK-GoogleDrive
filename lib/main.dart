@@ -177,6 +177,7 @@ class _HalamanUtamaState extends State<HalamanUtama> {
     return Scaffold(
 
       appBar: AppBar(
+        leadingWidth: 95.0,
       leading: const Padding(
         padding: EdgeInsets.only(left: 12.0),
         child: Center(child: Streakbadge()),
@@ -191,6 +192,12 @@ class _HalamanUtamaState extends State<HalamanUtama> {
           IconButton(
             icon: const Icon(Icons.person),
             tooltip: 'Edit Profil',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             onPressed: () async {
               final updateData = await Navigator.push(
                 context,

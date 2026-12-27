@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:apk_pertama/google.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:apk_pertama/main.dart';
 class loginpage extends StatefulWidget {
   const loginpage({super.key});
 
@@ -47,14 +48,19 @@ class _loginpageState extends State<loginpage> {
 
       // 2. CEK RESPONS DARI LARAVEL
       if (response.statusCode == 200 && data['status'] == 'success') {
-        // JIKA SUKSES -> Tampilkan pesan & BARU BOLEH MASUK KE /home
+        final token = data['token'];
+        Navigator.pushReplacementNamed(
+          context,
+          '/home',
+          arguments: data['token'],
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(data['message'] ?? "Login Berhasil!"),
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.pushReplacementNamed(context, '/home');
+
       } else {
         // JIKA GAGAL (Belum terdaftar / Password salah) -> Tampilkan Pesan Error dari Laravel
         ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +86,7 @@ class _loginpageState extends State<loginpage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
-
+  bool _isObscure = true;
 
   void handleGoogleSignIn() async {
     setState(() => _isLoading = true);
@@ -97,7 +103,7 @@ class _loginpageState extends State<loginpage> {
           backgroundColor: Colors.green,
         ),
       );
-      Navigator.pushReplacementNamed(context, '/home');
+
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -146,12 +152,22 @@ class _loginpageState extends State<loginpage> {
               const SizedBox(height: 16),
               TextField(
                 controller: _passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
+                obscureText: _isObscure,
+                decoration:  InputDecoration(
                   labelText: 'Password',
                   hintText: 'Masukan Password',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.lock),
+                  border:  const OutlineInputBorder(),
+                  prefixIcon:  const Icon(Icons.lock),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _isObscure ? Icons.visibility : Icons.visibility_off,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isObscure = !_isObscure;
+                      });
+                    },
+                  )
                 ),
               ),
               const SizedBox(height: 24),

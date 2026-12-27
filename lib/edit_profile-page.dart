@@ -43,7 +43,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   final List<String> _opsiAbsen = List.generate(32, (index) => '${index + 1}');
   bool _isLoading = false;
-  final String baseUrl = 'http://10.0.2.2:8000';
+  final String baseUrl = 'http://10.0.2.2:8000/api/profile/update';
 
 
   @override
@@ -55,6 +55,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _kelasController = TextEditingController(text: widget.currentKelas);
     _selectedkelas = _opsiKelas.contains(widget.currentKelas)
         ? widget.currentKelas
+        : null;
+    _selectedabsen = _opsiAbsen.contains(widget.currentAbsen)
+        ? widget.currentAbsen
         : null;
   }
 
@@ -74,9 +77,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     try {
       var request = http.MultipartRequest(
         'POST',
-        Uri.parse('$baseUrl/api/profile/update'),
+        Uri.parse(baseUrl),
       );
-
 
 
       request.headers['Authorization'] = 'Bearer ${widget.token}';
@@ -84,8 +86,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       request.fields['name'] = _nameController.text;
       request.fields['bio'] = _bioController.text;
-      request.fields['kelas'] = _kelasController.text ?? '';
-      request.fields['Absen'] = _absenController.text ?? '';
+      if (_selectedkelas != null) {
+        request.fields['kelas'] = _selectedkelas!;
+      }
+
+      if (_selectedabsen != null) {
+        request.fields['absen'] = _selectedabsen!;
+      }
 
       if (_selectedImage != null) {
         request.files.add(
@@ -231,9 +238,39 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   ? const CircularProgressIndicator()
                   : const Text('Simpan Perubahan'),
             ),
+
           ],
         ),
       ),
     );
   }
+}
+Widget buildRiwayatProfil(List<dynamic> logs) {
+  if (logs.isEmpty) {
+    return const Padding(
+      padding: EdgeInsets.all(16.0),
+      child: Text('Belum ada riwayat perubahan profil.', style: TextStyle(color: Colors.grey)),
+    );
+  }
+
+  return ListView.separated(
+    shrinkWrap: true, // Agar aman ditaruh di dalam SingleChildScrollView
+    physics: const NeverScrollableScrollPhysics(),
+    itemCount: logs.length,
+    separatorBuilder: (context, index) => const Divider(height: 1),
+    itemBuilder: (context, index) {
+      final log = logs[index];
+      return ListTile(
+        leading: const Icon(Icons.history, color: Colors.blue),
+        title: Text(
+          log['keterangan'], // Contoh: "Memilih kelas 8C"
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+        ),
+        subtitle: Text(
+          log['created_at'].toString().substring(0, 16).replaceAll('T', ' '), // Tanggal & jam
+          style: const TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+      );
+    },
+  );
 }
