@@ -102,6 +102,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
       var streamedResponse = await request.send();
       var response = await http.Response.fromStream(streamedResponse);
 
+      if (response.statusCode == 422) {
+        final data = jsonDecode(response.body);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              data['message'] ?? 'Profil ditolak karena konten tidak pantas.',
+            ),
+          ),
+        );
+        return;
+      }
+
       if (response.statusCode == 200) {
         var responseData = json.decode(response.body);
         if (mounted) {
@@ -127,7 +139,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+
   }
+
 
   @override
   Widget build(BuildContext context) {

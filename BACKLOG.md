@@ -39,7 +39,8 @@ password nya , dan hanya mengklik button memasuki akun melalui akun google, dan 
 - Tiket 21: membuat  fitur menambahkan icon pesan , jadi saat murid mengirimkan tugas melalui gambar atau file dan semacamnya itu akan ada notifikasi di dalam aplikasi nya, lalu  tidak bertabrakan jadi saat ada notifikasi tugas matmatika di kirim oleh murid, pas guru mengklik itu langsung mengarakan halaman matmatika jadi gak kecampur file mata pelajaran yang lain , beserta statusnya
 - Tiket 22: membuat fitur otomatis mengubah nama  file yang masih bawaan dari nama file nya, semisal TugasBaru.jpg, nah fitur ini mengubah nama file tersebut menjadi namaa file yang sesuai di halamanya misal halaman mtk bab3, nah si fitur ini langsung mengubah menjadi nama file nya yaitu matmatika bab3.
 - Tikett 23: membuat fitur menambahkan button absen jadi absen  berupa angka, dan di sini murid tidak usah mengetik absen nya angka nya berapa jadi nanti pas klik absen itu bakalna muncul angka nya dan tinggal di sesuain saja absenya  , dan button kelas dia kelas apa misal kelas 8c , 8a sampe 8h, jadi ketika guru melihat tugas dari murid itu nanti bukan malahan terpisah misal tiba tiba angka kelas 8c dan absen tidak masuk melainkan ketiga button tersebut di satukan, yaitu : 'nama file', 'absen', 'kelas apa'.
-- Tiket 24: membuat fitur melihat riwayat perubahan profile
+- Tiket 24: membuat fitur melihat riwayat perubahan 
+- 
 ###
 - NOTE::
 - file yang di tugas_siswa.dart itu make data dami jadi saat masih di localhost kita ngbuat data dami yaitu menambahkan tugas padahal seharusnya  itu tugas  guru nah kalo udah di publish / jalan di di production itu bakalan di rubah menjadi data asli dan tidak memasukan data dami lagi yang tadi jadi hanya untuk sementara 
@@ -49,9 +50,9 @@ password nya , dan hanya mengklik button memasuki akun melalui akun google, dan 
 - Tiket 22
 - Tiket 23
 - Tiket 24
+- Tiket 7
 #### Ticket yang sudah di selsesaikan 
 - Tiket 3
-- Tiket 7
 - Tiket 2
 - Tiket 1
 - Tiket 8
