@@ -13,7 +13,6 @@ import 'package:apk_pertama/Siswa_Siswi.dart';
 import 'package:apk_pertama/guru.dart';
 import 'package:apk_pertama/routers.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:apk_pertama/streak_dashboard.dart';
 import 'package:apk_pertama/streak_badge.dart';
 import 'package:apk_pertama/edit_profile-page.dart';
 Future<void> main() async {
@@ -134,8 +133,8 @@ class _HalamanUtamaState extends State<HalamanUtama> {
       final response = await http.get(
         Uri.parse('$baseUrl/profile'),
         headers: {
-          'Autohorzation' : 'Baerer ${widget.token}',
-          'Accept' : 'application/json',
+          'Authorization': 'Bearer ${widget.token}',
+          'Accept': 'application/json',
         },
       );
       if (response.statusCode == 200) {
@@ -143,6 +142,8 @@ class _HalamanUtamaState extends State<HalamanUtama> {
         setState(() {
           userName = data['name'] ?? '';
           userBio = data['bio'] ?? '';
+          userAbsen = data['absen']?.toString() ?? '';
+          userKelas = data['kelas']?.toString() ?? '';
           userAvatarUrl = data['avatar_url'] ?? '';
         });
       }
@@ -160,7 +161,12 @@ class _HalamanUtamaState extends State<HalamanUtama> {
       case 2:
         return const materiYangDipelajarin();
       case 3:
-        return const TugasSiswa();
+        return TugasSiswa(
+          token: widget.token,
+          kelasDariProfil: userKelas.isEmpty ? null : userKelas,
+          absenDariProfil:
+              userAbsen.isEmpty ? null : int.tryParse(userAbsen),
+        );
       case 4:
         return const SiswaSiswi();
       case 5:

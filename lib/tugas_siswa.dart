@@ -3,18 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:apk_pertama/streak_provider.dart';
-import 'streak_dashboard.dart';
 import 'package:apk_pertama/Upload_tugas-siswa-siswi.dart';
-import 'package:apk_pertama/gemini_api.dart';
 
 class TugasSiswa extends StatefulWidget {
+  final String token;
+  final String? kelasDariProfil;
+  final int? absenDariProfil;
   final ValueNotifier<List<Tugas>>? daftarTugasNotifier;
-  const TugasSiswa({super.key, this.daftarTugasNotifier});
+
+  const TugasSiswa({
+    super.key,
+    required this.token,
+    this.kelasDariProfil,
+    this.absenDariProfil,
+    this.daftarTugasNotifier,
+  });
   @override
   State<TugasSiswa> createState() => TugasSiswaState();
 }
 
 class ItemTugas {
+  final int tugasId;
   final String judul;
   final String kategori;
   final String deskripsi;
@@ -22,6 +31,7 @@ class ItemTugas {
   final DateTime tanggalDibuat;
 
   ItemTugas({
+    this.tugasId = 1,
     required this.judul,
     required this.kategori,
     required this.deskripsi,
@@ -61,6 +71,7 @@ class TugasSiswaState extends State<TugasSiswa> {
           namaTugas.insert(
             0,
             ItemTugas(
+              tugasId: int.tryParse(tugasModel.id) ?? 1,
               judul: tugasModel.namaTugas,
               kategori:  tugasModel.mataPelajaran.toUpperCase(),
               deskripsi: 'Tugas baru yang dimasukkan oleh guru.',
@@ -93,7 +104,7 @@ class TugasSiswaState extends State<TugasSiswa> {
     {"nama": "Mtk", "kode": "MTK"},
     {"nama": "PAI", "kode": "PAI"},
     {"nama": "PAK", "kode": "PAK"},
-    {"nama": "PJOK", "kode": "PJOK"},
+    {"nama": "PJOK", "kode": "ENG"},
     {"nama": "English", "kode": "ENG"},
     {"nama": "B.indonesia", "kode": "B.INDO"},
     {"nama": "IPS", "kode": "IPS"},
@@ -124,6 +135,7 @@ class TugasSiswaState extends State<TugasSiswa> {
 
   final List<ItemTugas> namaTugas = [
     ItemTugas(
+      tugasId: 1,
       judul: 'PR Konstanta Halaman 32',
       kategori: 'MTK',
       deskripsi: 'Kerjakan soal nomor 1-10 di buku paket halaman 32.',
@@ -131,6 +143,7 @@ class TugasSiswaState extends State<TugasSiswa> {
       tanggalDibuat: DateTime.now().subtract(const Duration(days: 3)),
     ),
     ItemTugas(
+      tugasId: 2,
       judul: 'PR Biantara Hal 20',
       kategori: 'B.SUNDA',
       deskripsi: 'Buat teks biantara singkat dan hafalkan.',
@@ -138,6 +151,7 @@ class TugasSiswaState extends State<TugasSiswa> {
       tanggalDibuat: DateTime.now().subtract(const Duration(days: 5)),
     ),
     ItemTugas(
+      tugasId: 3,
       judul: 'PR Subjektif & Objektif Hal 30',
       kategori: 'B.INDO',
       deskripsi: 'Kerjakan latihan 2 tentang kalimat subjektif dan objektif.',
@@ -145,6 +159,7 @@ class TugasSiswaState extends State<TugasSiswa> {
       tanggalDibuat: DateTime.now().subtract(const Duration(days: 10)),
     ),
     ItemTugas(
+      tugasId: 4,
       judul: 'PR Perbedaan Sel Hewan dan Sel Tumbuhan',
       kategori: 'IPA',
       deskripsi: 'Buat tabel perbedaan sel hewan dan sel tumbuhan.',
@@ -152,6 +167,7 @@ class TugasSiswaState extends State<TugasSiswa> {
       tanggalDibuat: DateTime.now().subtract(const Duration(days: 12)),
     ),
     ItemTugas(
+      tugasId: 5,
       judul: 'PR Organel Sel',
       kategori: 'IPA',
       deskripsi: 'Sebutkan fungsi minimal 5 organel sel.',
@@ -159,6 +175,7 @@ class TugasSiswaState extends State<TugasSiswa> {
       tanggalDibuat: DateTime.now().subtract(const Duration(hours: 5)),
     ),
     ItemTugas(
+      tugasId: 6,
       judul: 'Laporan Praktikum Mikroskop',
       kategori: 'IPA',
       deskripsi: 'Tulis laporan praktikum pengamatan sel bawang.',
@@ -714,11 +731,16 @@ class TugasSiswaState extends State<TugasSiswa> {
                 onPressed: () {
                   Navigator.push(
                     context,
-                  MaterialPageRoute(
-                    builder: (context) => const UploadTugas(),
-                  )
+                    MaterialPageRoute(
+                      builder: (context) => UploadTugas(
+                        token: widget.token,
+                        tugasId: tugas.tugasId,
+                        kelasDariProfil: widget.kelasDariProfil,
+                        absenDariProfil: widget.absenDariProfil,
+                      ),
+                    ),
                   );
-                      }
+                }
               ),
             ),
 
@@ -902,6 +924,7 @@ class TugasSiswaState extends State<TugasSiswa> {
               layoutBuilder: (current, previous) => Stack(
                 fit: StackFit.expand,
                 children: [...previous, if (current != null) current],
+
               ),
               transitionBuilder: (child, animation) {
                 final isDetail = child.key == const ValueKey('detail');

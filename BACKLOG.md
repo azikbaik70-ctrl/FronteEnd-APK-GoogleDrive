@@ -46,7 +46,7 @@ password nya , dan hanya mengklik button memasuki akun melalui akun google, dan 
 - file yang di tugas_siswa.dart itu make data dami jadi saat masih di localhost kita ngbuat data dami yaitu menambahkan tugas padahal seharusnya  itu tugas  guru nah kalo udah di publish / jalan di di production itu bakalan di rubah menjadi data asli dan tidak memasukan data dami lagi yang tadi jadi hanya untuk sementara 
 
 #### Ticket yang sedang berjalan 
-- Tiket 12
+
 - Tiket 22
 - Tiket 23
 - Tiket 24
@@ -67,3 +67,4 @@ password nya , dan hanya mengklik button memasuki akun melalui akun google, dan 
 - Tiket 10
 - Tiket 11
 - Tiket 20
+- Tiket 12
